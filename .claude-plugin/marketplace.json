@@ -1,0 +1,13 @@
+{
+  "name": "claude-caffeine",
+  "owner": {
+    "name": "Lucasbk38"
+  },
+  "plugins": [
+    {
+      "name": "caffeine",
+      "source": "./",
+      "description": "Keeps the Mac awake while Claude works, and lets it sleep again once every session is idle (/caffeine)"
+    }
+  ]
+}

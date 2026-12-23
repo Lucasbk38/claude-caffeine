@@ -1,0 +1,11 @@
+{
+  "name": "caffeine",
+  "version": "0.3.0",
+  "description": "Keeps the Mac awake while Claude works, and lets it sleep again once every session is idle (/caffeine)",
+  "author": {
+    "name": "Lucasbk38"
+  },
+  "license": "MIT",
+  "homepage": "https://github.com/Lucasbk38/claude-caffeine",
+  "repository": "https://github.com/Lucasbk38/claude-caffeine"
+}
