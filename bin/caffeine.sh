@@ -17,22 +17,26 @@ case "$1" in
   status) [ -f "$D/important/$2" ] && echo on || echo off ;;
   watch)
     watcher_alive && exit 0
-    echo $$ > "$D/watcher.pid"; cp=""; last=0
+    echo $$ > "$D/watcher.pid"; cp=""
     trap '[ -n "$cp" ] && kill "$cp" 2>/dev/null; rm -f "$D/watcher.pid"' EXIT INT TERM
+    # the loop starts one process per turn, its sleep: the rest is the shell's own. idle: seconds since busy
+    idle=$GRACE
     while :; do
       busy=0; n=0
       for f in "$D"/important/*; do
         [ -e "$f" ] || continue; pid=${f##*/}
         kill -0 "$pid" 2>/dev/null || { rm -f "$f"; continue; }
         n=$((n+1))
-        grep -q '"status" *: *"busy"' "$S/$pid.json" 2>/dev/null && busy=1
+        { while IFS= read -r line || [ -n "$line" ]; do
+            case $line in *'"status":"busy"'*|*'"status": "busy"'*) busy=1;; esac
+          done < "$S/$pid.json"; } 2>/dev/null
       done
       [ "$n" -eq 0 ] && exit 0
-      now=$(date +%s)
-      [ $busy -eq 1 ] && last=$now
-      if [ $busy -eq 1 ] || [ $((now-last)) -lt "$GRACE" ]; then
+      [ $busy -eq 1 ] && idle=0
+      if [ $busy -eq 1 ] || [ "$idle" -lt "$GRACE" ]; then
         { [ -n "$cp" ] && kill -0 "$cp" 2>/dev/null; } || { caffeinate -i -w $$ & cp=$!; }
       elif [ -n "$cp" ]; then kill "$cp" 2>/dev/null; cp=""; fi
       sleep 5
+      idle=$((idle+5))
     done ;;
 esac

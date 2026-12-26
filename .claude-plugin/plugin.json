@@ -1,6 +1,6 @@
 {
   "name": "caffeine",
-  "version": "0.3.0",
+  "version": "0.3.1",
   "description": "Keeps the Mac awake while Claude works, and lets it sleep again once every session is idle (/caffeine)",
   "author": {
     "name": "Lucasbk38"
